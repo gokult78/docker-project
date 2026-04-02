@@ -1,0 +1,96 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dress Order Website</title>
+  <style>
+    :root { --primary:#d63384; --accent:#1f3d8a; --bg:#fdf2f8; --card:#ffffff; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif; background:linear-gradient(135deg,#fdf2f8,#e3e4ff); color:#333; }
+    .wrapper { max-width:960px; margin:0 auto; padding:24px; }
+    header { text-align:center; padding:16px 0; }
+    header h1 { margin:.4em 0; color:var(--accent); }
+    header p { margin:.2em 0; color:#555; }
+
+    .card { background:var(--card); border-radius:14px; box-shadow:0 12px 30px rgba(32,34,61,.12); padding:24px; }
+    .grid { display:grid; gap:14px; }
+    .field { display:flex; flex-direction:column; }
+    .field label { font-weight:600; margin-bottom:6px; }
+    input, select, textarea { width:100%; border:1px solid #cfcfe3; border-radius:8px; padding:9px 11px; font-size:1rem; }
+    textarea { min-height:100px; resize:vertical; }
+    .two-col { grid-template-columns:1fr 1fr; }
+    .two-col .field { margin-bottom:0; }
+    .inline { display:flex; gap:10px; align-items:center; }
+    .btn { margin-top:12px; border:none; background:var(--primary); color:#fff; border-radius:8px; padding:12px 16px; font-size:1rem; cursor:pointer; font-weight:700; transition:.2s; }
+    .btn:hover { filter:brightness(1.05); }
+    .summary { margin-top:20px; padding:16px; border:1px dashed #c3b8d5; border-radius:8px; background:#fcf4fa; }
+    .summary h2 { margin:0 0 12px; }
+    .hidden { display:none; }
+    @media (max-width:760px) { .two-col { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <header>
+      <h1>Dress Order Form</h1>
+      <p>Choose your size, style, and delivery details. Fast approval in a few clicks.</p>
+    </header>
+    <article class="card">
+      <form id="orderForm" novalidate>
+        <div class="grid two-col">
+          <div class="field"><label for="fullName">Full Name *</label><input id="fullName" name="fullName" type="text" required placeholder="Jane Doe" /></div>
+          <div class="field"><label for="email">Email *</label><input id="email" name="email" type="email" required placeholder="jane@example.com" /></div>
+          <div class="field"><label for="phone">Phone *</label><input id="phone" name="phone" type="tel" required placeholder="123-456-7890" /></div>
+          <div class="field"><label for="dressType">Dress Type *</label><select id="dressType" name="dressType" required><option value="">Select type</option><option value="evening">Evening Gown</option><option value="casual">Casual Dress</option><option value="bridal">Bridal Dress</option><option value="party">Party Dress</option></select></div>
+          <div class="field"><label for="size">Size *</label><select id="size" name="size" required><option value="">Select size</option><option>XS</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>XXL</option></select></div>
+          <div class="field"><label for="color">Color *</label><input id="color" name="color" type="text" required placeholder="Red, Navy, Champagne" /></div>
+        </div>
+
+        <div class="field"><label for="deliveryDate">Delivery Date *</label><input id="deliveryDate" name="deliveryDate" type="date" required /></div>
+        <div class="field"><label for="details">Customization / Notes</label><textarea id="details" name="details" placeholder="Sleeve length, fabric preference, special instructions"></textarea></div>
+
+        <div class="inline"><input id="fastShip" type="checkbox" name="fastShip" /><label for="fastShip">Request fast shipping (+$15)</label></div>
+
+        <button class="btn" type="submit">Place Order</button>
+      </form>
+
+      <section id="confirmation" class="summary hidden" aria-live="polite">
+        <h2>Order Summary</h2>
+        <div id="summaryText"></div>
+      </section>
+    </article>
+  </div>
+
+  <script>
+    const orderForm=document.getElementById('orderForm');
+    const confirmation=document.getElementById('confirmation');
+    const summaryText=document.getElementById('summaryText');
+
+    orderForm.addEventListener('submit', e=>{
+      e.preventDefault();
+      if(!orderForm.checkValidity()) { orderForm.reportValidity(); return; }
+      const data=new FormData(orderForm);
+      const order={
+        name:data.get('fullName').trim(),
+        email:data.get('email').trim(),
+        phone:data.get('phone').trim(),
+        type:data.get('dressType'),
+        size:data.get('size'),
+        color:data.get('color').trim(),
+        date:data.get('deliveryDate'),
+        notes:data.get('details').trim()||'None',
+        fastShip:data.get('fastShip')==='on'?'Yes':'No'
+      };
+      const text=`<p><strong>${order.name}</strong>, thanks! Your <strong>${order.type}</strong> (Size ${order.size}, Color: ${order.color}) is being processed.</p>
+      <p>Delivery Date: ${order.date}.</p>
+      <p>Fast shipping: ${order.fastShip}.</p>
+      <p>Notes: ${order.notes}</p>
+      <p>We sent confirmation to <strong>${order.email}</strong> and will follow up at <strong>${order.phone}</strong>.</p>`;
+      summaryText.innerHTML=text;
+      confirmation.classList.remove('hidden');
+      orderForm.reset();
+    });
+  </script>
+</body>
+</html>
